@@ -89,10 +89,12 @@ def get_pixels_from_image(image_size, camera):
     W, H = image_size[0], image_size[1]
 
     # TODO (Q1.3): Generate pixel coordinates from [0, W] in x and [0, H] in y
-    pass
+    x = torch.arange(0, W)
+    y = torch.arange(0, H)
 
     # TODO (Q1.3): Convert to the range [-1, 1] in both x and y
-    pass
+    x = x / (W-1) * 2 - 1
+    y = y / (H-1) * 2 - 1
 
     # Create grid of coordinates
     xy_grid = torch.stack(
@@ -105,13 +107,17 @@ def get_pixels_from_image(image_size, camera):
 
 # Random subsampling of pixels from an image
 def get_random_pixels_from_image(n_pixels, image_size, camera):
-    xy_grid = get_pixels_from_image(image_size, camera)
-    
+    xy_grid = get_pixels_from_image(image_size, camera) # (w*h,2)
     # TODO (Q2.1): Random subsampling of pixel coordinaters
-    pass
+    # randomly sample an w*h 1d array with value from -1 1
+    wh = xy_grid.shape
+
+    # we want to choose randomly n_pixels distinct indices from 0 to w*h
+    idx = torch.randperm(wh)[:n_pixels] # (n_pixels,)
+    xy_grid_sub = xy_grid[idx, :] # (n_pixels, 2)
 
     # Return
-    return xy_grid_sub.reshape(-1, 2)[:n_pixels]
+    return xy_grid_sub.reshape(-1, 2)[:n_pixels] # (n_pixels,2)
 
 
 # Get rays from pixel values
@@ -120,6 +126,7 @@ def get_rays_from_pixels(xy_grid, image_size, camera):
 
     # TODO (Q1.3): Map pixels to points on the image plane at Z=1
     pass
+    ndc_points = xy_grid 
 
     ndc_points = torch.cat(
         [
@@ -130,14 +137,16 @@ def get_rays_from_pixels(xy_grid, image_size, camera):
     )
 
     # TODO (Q1.3): Use camera.unproject to get world space points from NDC space points
-    pass
+    unprojected_points = camera.unproject_points(ndc_points)
 
     # TODO (Q1.3): Get ray origins from camera center
-    pass
+    n_pts = ndc_points.shape[0]
+    cam_center = camera.get_camera_center() # (1,3)
+    rays_o = cam_center.expand(n_pts, 3)
 
     # TODO (Q1.3): Get ray directions as image_plane_points - rays_o
-    pass
-
+    rays_d = unprojected_points - rays_o
+    
     # Create and return RayBundle
     return RayBundle(
         rays_o,

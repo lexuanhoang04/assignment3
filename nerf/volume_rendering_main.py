@@ -96,22 +96,23 @@ def render_images(
         torch.cuda.empty_cache()
         camera = camera.to(device)
         xy_grid = get_pixels_from_image(image_size, camera) # TODO (Q1.3): implement in ray_utils.py
+        xy_grid = xy_grid.to(device)
         ray_bundle = get_rays_from_pixels(xy_grid, image_size, camera) # TODO (Q1.3): implement in ray_utils.py
 
         # TODO (Q1.3): Visualize xy grid using vis_grid
         if cam_idx == 0 and file_prefix == '':
-            pass
+            plt.imsave('images/grid_vis.png', vis_grid(xy_grid, image_size))  # (H, W, 3)
 
         # TODO (Q1.3): Visualize rays using vis_rays
         if cam_idx == 0 and file_prefix == '':
-            pass
+            plt.imsave('images/ray_vis.png', vis_rays(ray_bundle, image_size))  # (H, W, 3)
         
         # TODO (Q1.4): Implement point sampling along rays in sampler.py
         pass
 
         # TODO (Q1.4): Visualize sample points as point cloud
         if cam_idx == 0 and file_prefix == '':
-            pass
+            plt.imsave('images/sample_points.png', vis)
 
         # TODO (Q1.5): Implement rendering in renderer.py
         out = model(ray_bundle)
